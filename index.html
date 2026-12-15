@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atfal Jeopardy · Fall 2026</title>
+<meta name="claude:search" content="A Jeopardy-style quiz game for reviewing the Atfal Tahir Academy study guide, covering the Hijrah, Madinah, the Battle of Badr, prayer and the freeing of slaves. Play as 2 to 5 named teams in class with a mixed-age board and an open-ended Final Jeopardy, or solo at home by choosing the 7-10 or 11-15 age group. Classic blue game board with gold point values.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0a1a7a,#060f4a);--tile:light-dark(#1534c8,#132aa0);--tile2:light-dark(#0f2699,#0d1f78);--gold:#ffcc33;--ink:#fff;--soft:#c9d4ff;--card:light-dark(#ffffff,#121633);--cardink:light-dark(#111633,#eef0ff);--ok:#1fb86a;--bad:#e2493b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.val,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:10px 18px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select{font:inherit;font-size:16px;border-radius:8px;border:2px solid #9fb0ff;padding:10px;background:#fff;color:#111}
+.wrap{max-width:1240px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+.gold{background:var(--gold);color:#1a1400;font-weight:800}
+.ghost{background:transparent;color:var(--ink);border:2px solid #6f86ff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home h1{font-size:clamp(44px,9vw,96px);color:var(--gold);margin:24px 0 4px;text-shadow:3px 3px 0 #000a}
+#home p.sub{color:var(--soft);margin:0 0 28px;font-size:17px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.mode{background:var(--tile);border-radius:16px;padding:24px;text-align:left;color:var(--ink);border:3px solid #000;box-shadow:0 6px 0 #000a}
+.mode h2{font-size:34px;color:var(--gold);margin:0 0 6px}
+.mode span{color:var(--soft);display:block}
+.mode:hover{background:#1d40e0}
+.panel{background:var(--tile2);border-radius:16px;padding:20px;margin-top:20px;border:3px solid #000}
+.panel h2{font-size:30px;margin:0 0 12px;color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.ages{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.age{background:var(--gold);color:#1a1400;border-radius:14px;padding:22px;font-family:Anton,Impact,sans-serif;font-size:40px;border:3px solid #000}
+.age small{display:block;font:600 15px Inter,sans-serif}
+.note{color:var(--soft);font-size:14px}
+</style>
+<section id="home" class="wrap">
+  <h1>Atfal Jeopardy</h1>
+  <p class="sub">Fall 2026 · Review for the Tahir Academy exam · Taleem classes, May–November 2026</p>
+  <div class="modes">
+    <button class="mode" id="goClass"><h2>Class game</h2><span>2–5 teams, mixed ages. 100 = easy and 200 = medium from the 7–10 guide, 300 = hard from the 11–15 guide. Ends with an open-ended Final Jeopardy.</span></button>
+    <button class="mode" id="goHome"><h2>Play at home</h2><span>Pick your age group and play all 30 questions from your study guide: 10 easy, 10 medium, 10 hard.</span></button>
+  </div>
+
+  <div id="classSetup" class="panel hide">
+    <h2>Set up teams</h2>
+    <div class="row"><label for="nTeams">Number of teams</label>
+      <select id="nTeams"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+    <div class="teams" id="teamInputs"></div>
+    <div class="row"><label for="finalPick">Final Jeopardy question</label>
+      <select id="finalPick"></select></div>
+    <div class="row hide" id="customRow"><input id="customQ" placeholder="Type your own open-ended question" style="flex:1 1 300px"></div>
+    <div class="row"><input type="checkbox" id="showOpts" checked style="width:22px;height:22px"><label for="showOpts">Show the multiple-choice options with each question</label></div>
+    <div class="row"><button class="gold" id="startClass">Start game</button><button class="ghost back">Back</button></div>
+  </div>
+
+  <div id="homeSetup" class="panel hide">
+    <h2>How old are you?</h2>
+    <div class="row"><label for="pName">Your name</label><input id="pName" placeholder="Optional"></div>
+    <div class="ages">
+      <button class="age" data-age="y">7–10<small>Younger study guide</small></button>
+      <button class="age" data-age="o">11–15<small>Older study guide</small></button>
+    </div>
+    <div class="row"><button class="ghost back">Back</button></div>
+  </div>
+  <p class="note">Questions come from the Atfal study guide on atfalusa.org. Wording is shortened for the game; for the 11–15 guide the answers were worked out from the lesson content, so check against the official key if one looks off.</p>
+</section>
+
+<style>
+#game header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+#game header h1{font-size:clamp(28px,5vw,44px);color:var(--gold);margin:0}
+.board{display:grid;gap:10px}
+.lvl{background:#000;border-radius:10px;padding:6px}
+.lvl h3{margin:2px 6px 8px;font:800 16px Inter,sans-serif;color:var(--soft)}
+.lvl h3 b{color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.cat{background:var(--tile);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:clamp(11px,1.6vw,17px);text-transform:uppercase;padding:10px 4px;min-height:64px;line-height:1.15}
+.cell{background:var(--tile);color:var(--gold);font-family:Anton,Impact,sans-serif;font-size:clamp(20px,3vw,36px);border-radius:6px;min-height:clamp(56px,8vw,84px);text-shadow:2px 2px 0 #000;padding:4px}
+.cell:hover{background:#1d40e0}
+.cell.done{background:var(--tile2);color:transparent;text-shadow:none;cursor:default}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.sc{background:var(--tile);border:3px solid #000;border-radius:12px;padding:10px;text-align:center}
+.sc b{display:block;font-size:15px}
+.sc .big{font-size:36px;color:var(--gold)}
+.sc .big.neg{color:#ff8a7a}
+.adj{display:flex;gap:6px;justify-content:center}
+.adj button{background:var(--tile2);color:var(--ink);padding:4px 10px;min-height:36px;font-size:14px}
+@media(max-width:700px){.cards{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+<section id="game" class="wrap hide">
+  <header><h1 id="gTitle">Atfal Jeopardy</h1>
+    <div class="row" style="margin:0"><button class="gold" id="toFinal">Final Jeopardy</button><button class="ghost" id="quit">Main menu</button></div></header>
+  <div class="board" id="board"></div>
+  <div class="scores" id="scores"></div>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5;display:flex;flex-direction:column}
+.modal .wrap{width:100%;flex:1;display:flex;flex-direction:column;justify-content:center}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;color:var(--soft);font-weight:600}
+.qtext{font-size:clamp(24px,4vw,44px);font-weight:800;line-height:1.2;text-align:center;margin:24px auto;max-width:1000px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;max-width:1000px;margin:0 auto;width:100%}
+.opt{background:var(--card);color:var(--cardink);text-align:left;font-size:18px;font-weight:600;border:3px solid transparent;display:flex;gap:10px}
+.opt i{font-style:normal;color:#1534c8;font-weight:800}
+.opt.right{border-color:var(--ok);background:#d9f7e7;color:#0b3d22}
+.opt.wrong{border-color:var(--bad);background:#fde2df;color:#5a120b}
+.ans{background:var(--gold);color:#1a1400;border-radius:12px;padding:14px 18px;font-size:22px;font-weight:800;text-align:center;max-width:1000px;margin:16px auto 0;width:100%}
+.ans ul{text-align:left;font-size:18px;font-weight:600;margin:8px 0 0}
+.award{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;max-width:1000px;margin:16px auto 0;width:100%}
+.aw{background:var(--tile);border-radius:12px;padding:8px;text-align:center;border:3px solid #000}
+.aw .row{justify-content:center;margin:6px 0 0}
+.aw button{padding:6px 12px;min-height:40px}
+.aw .y{background:var(--ok);color:#fff}.aw .n{background:var(--bad);color:#fff}
+.aw.got{outline:4px solid var(--ok)}.aw.lost{outline:4px solid var(--bad)}
+.ctr{justify-content:center}
+.timer{font-family:Anton,Impact,sans-serif;font-size:30px;color:var(--gold)}
+.fbanner{font-size:clamp(40px,8vw,80px);color:var(--gold);text-align:center;margin:0}
+.wager input{width:100%;margin-top:6px}
+.win{font-size:clamp(36px,7vw,72px);color:var(--gold);text-align:center;margin:10px 0}
+</style>
+<div class="modal hide" id="qModal"><div class="wrap" id="qBody"></div></div>
+
+<script>
+{
+const LV=["Easy","Medium","Hard"];
+// difficulty (0 easy, 1 medium, 2 hard) for each question, in list order
+const YD=[0,0,0,1,2,0,0,0,1,2,1,2,2,2,2,0,1,1,1,2,1,2,1,2,0,0,2,0,1,1];
+const OD=[1,1,1,0,2,0,2,2,2,0,1,2,2,0,0,1,2,2,1,1,0,2,1,0,2,1,0,1,0,0];
+// [category index, question, [correct, ...wrong options]]
+const Y=[
+[0,"Where did the Holy Prophet (sa) and Hazrat Abu Bakr (ra) hide during the Hijrah?",["Cave Thaur","Cave Hira","Mount Uhud","A well near Badr"]],
+[0,"How many days did they stay hidden in the cave?",["3 days","1 day","7 days","10 days"]],
+[0,"What did the Holy Prophet (sa) tell Abu Bakr (ra) while the enemies were searching for them?",["“Do not worry, Allah is with us”","“Fight them”","“Go faster”","“Hide behind the rocks”"]],
+[0,"Who chased the Holy Prophet (sa), hoping to win a reward of 100 camels?",["Suraqa bin Malik","Abu Jahl","Umair bin Wahab","Abu Sufyan"]],
+[0,"About how many people took part in the Second Pledge of Aqabah?",["About 70","12","About 300","About 1,000"]],
+[1,"What was Madinah called before Islam?",["Yathrib","Taif","Khaybar","Makkah"]],
+[1,"Who was chosen to call the Azan in Madinah?",["Hazrat Bilal (ra)","Hazrat Abu Bakr (ra)","Hazrat Ali (ra)","Hazrat Zaid (ra)"]],
+[1,"What does the word “Ansar” mean?",["The helpers — the Muslims of Madinah","The emigrants from Makkah","The soldiers of Badr","The teachers of the Quran"]],
+[1,"Whose house did the Holy Prophet (sa) first stay in when he arrived in Madinah?",["Hazrat Abu Ayub Ansari (ra)","Hazrat Sa'd bin Muadh (ra)","Hazrat Abu Bakr (ra)","Hazrat Mus'ab bin Umair (ra)"]],
+[1,"Under the treaty with the Jews of Madinah, who settled disputes?",["The Holy Prophet (sa)","The Jewish elders","A council of all tribes","The Quraish of Makkah"]],
+[2,"What does the Quran teach about forcing people to accept a religion?",["There is no compulsion in religion","Force is allowed after a battle","Only Arabs may be forced","Leaders may decide for everyone"]],
+[2,"In which year was the first Quranic verse giving permission to fight revealed?",["2nd year after Hijrah","Before the Hijrah, in Makkah","10th year after Hijrah","5th year after Hijrah"]],
+[2,"What is a “Ghazwa”?",["A battle the Holy Prophet (sa) took part in himself","Any battle in history","A peace treaty","A trade journey"]],
+[2,"What name does the Quran give to the Battle of Badr?",["Yaumul Furqan","Yaumul Qiyamah","Yaumul Jumu'ah","Yaumul Eid"]],
+[2,"Who said that the Quraish had driven the Prophet of Allah out of his own homeland?",["Hazrat Abu Bakr (ra)","Hazrat Umar (ra)","Hazrat Ali (ra)","Hazrat Uthman (ra)"]],
+[3,"About how many Quraish soldiers came to Badr?",["About 1,000","313","500","5,000"]],
+[3,"How many Muslims were martyred at Badr?",["14","7","70","100"]],
+[3,"Who did Abu Sufyan send to Makkah to call for an army?",["Damdam","Abu Jahl","Suraqa","Hind"]],
+[3,"How many camels and horses did the Muslim army have at Badr?",["70 camels and 2 horses","2 camels and 70 horses","300 camels and 100 horses","10 camels and 10 horses"]],
+[3,"Who came to Madinah pretending to visit his captive son, but secretly planned to kill the Holy Prophet (sa)?",["Umair bin Wahab","Abu Sufyan","Abu Lahab","Ikramah"]],
+[4,"How could a Badr prisoner who could read and write earn his freedom?",["By teaching 10 Muslim children to read and write","By paying 4,000 dirhams","By accepting Islam","By promising never to fight again"]],
+[4,"What is Mukatabat?",["A way for a slave to buy freedom by paying in installments","A special prayer","A battle plan","A kind of charity"]],
+[4,"What name was used for both a master and the slave he freed?",["Maula","Brothers","Ansar","Muhajireen"]],
+[4,"The Holy Prophet's (sa) final advice was about which two things?",["Prayer and slaves","Mosques and markets","Fasting and charity","Hajj and Zakat"]],
+[4,"Which freed slave became a commander of a Muslim army?",["Hazrat Zaid bin Harithah (ra)","Hazrat Umar (ra)","Hazrat Uthman (ra)","Hazrat Ali (ra)"]],
+[5,"Which way did Muslims face for prayer before the Qiblah was changed to the Ka'aba?",["Baitul Muqaddas (Jerusalem)","The Ka'aba","Masjid Nabawi","Mount Sinai"]],
+[5,"What is Sadqatul-Fitr?",["Charity given at the end of Ramadan","Charity given during Hajj","Charity given every Friday","Zakat paid on gold"]],
+[5,"Which prophet is named with the Holy Prophet (sa) in Durood Shareef?",["Prophet Abraham (as)","Prophet Moses (as)","Prophet Jesus (as)","Prophet Noah (as)"]],
+[5,"At-Tahiyyat begins by saying what?",["All salutations are due to Allah","Allah is the Greatest","I seek refuge with Allah","In the name of Allah"]],
+[5,"Which part of Salat comes right after Ruku?",["Tasmee","Sajdah","Durood","Thana"]]
+];
+const O=[
+[0,"Why did the people of Yathrib accept the Prophet's (sa) message faster than the people of Makkah?",["Jewish neighbours had told them a prophet was coming","They had already given up idols after their wars","They needed a diplomat to unite their alliance","Their elders had secretly pledged in Makkah years earlier"]],
+[0,"Why did Abu Jahl want one man from every tribe to take part in killing the Prophet (sa)?",["So the blame was shared and no clan could take revenge","To make the strike force bigger","To test each tribe's loyalty to the Quraish","Because tradition required every tribe to agree"]],
+[0,"The prophecy that Suraqa would wear the bangles of Chosroes shows what about the Prophet (sa)?",["His truthfulness — it came true in Hazrat Umar's (ra) Khilafat","He knew the customs of Persian kings","He bribed enemies with worldly promises","He planned to conquer Persia himself"]],
+[0,"Why was the bond of brotherhood between the Ansar and the Muhajireen set up?",["To support migrants who had lost their homes and wealth","As a military pact against a Quraish attack","To encourage idol-worshippers to convert","To replace all tribal ties at once"]],
+[0,"The growth from 12 people at the First Pledge of Aqabah to about 70 at the Second shows what?",["Mus'ab bin Umair's (ra) teaching in Yathrib succeeded","Delegates forced their tribes to accept Islam","The Quraish were weakened by fighting","Jewish tribes helped convert people"]],
+[1,"What was the significance of the Treaty with the Jews of Madinah?",["It created a multi-faith state with shared rights and joint defence","It gave the Jews control of all trade","It required everyone to adopt Islamic practices","It split Madinah into separate zones"]],
+[1,"Why was Madinah even more dangerous for the early Muslims than Makkah?",["The Quraish were no longer held back by tribal ties, and there were hypocrites inside","Madinah's farming economy was weak","Trade guilds blocked Muslim merchants","The Jewish tribes had better weapons"]],
+[1,"What does the Hadith about the children of Banu Nazir teach about “no compulsion in religion”?",["The Prophet (sa) did not allow them to be forced to stay and change faith","They were given Arabic lessons before leaving","They were moved to Makkah with safe passage","They were placed with Muslim families"]],
+[1,"Why did the Prophet (sa) make treaties with tribes along the Syrian trade route?",["It was the economic lifeline of the Quraish","It was where the Abrahamic tradition began","Those tribes had the biggest armies","Their leaders invited Muslims to settle there"]],
+[1,"Why was the Qiblah changed to the Ka'aba?",["The Ka'aba is the first House of Allah, so the original direction was restored","Jerusalem was too far to face accurately","The Jewish tribes asked for it","New Muslims were already facing Makkah by habit"]],
+[2,"According to Quran 22:40–41, why was permission to fight given?",["Muslims had been wronged and persecuted, and places of worship needed protecting","To unite the tribes under one ruler","To control the Syrian trade routes","To punish everyone who rejected Islam"]],
+[2,"Which set gives the reasons fighting was not allowed during the Makkah period?",["The Quraish deserved a chance to reform, Allah willed patience, the Prophet (sa) lived under Makkah's rule, and the Quraish had to seal their own fate","Too few Muslims, no training, no weapons, no allies","The Ka'aba's sanctity, pilgrim peace, existing treaties, God not ready","Old scriptures forbade it, angels had not come, the Quran was incomplete"]],
+[2,"Why did Sir William Muir's statement about the Quran carry weight?",["He was a non-Muslim critic who still said the Quran was unchanged","He lived 40 years among Arab tribes","He had access to colonial archives","He made the first complete English translation"]],
+[2,"Which of these is NOT one of the four categories of wars allowed in Islam?",["Expanding territory for economic gain","Defending against unprovoked attack","Restoring peace where people are persecuted","Answering a nation that broke treaties with Muslim allies"]],
+[2,"What does “Yaumul Furqan” mean for the Battle of Badr?",["The day that separated truth from falsehood","The day all fighting with the Quraish ended","The final judgment on the Quraish leaders","The start of forgiveness for all of Arabia"]],
+[3,"According to Surah Al-Anfal, why did Allah have the Muslims meet the army instead of the caravan?",["So a few could defeat many, as a sign of Allah's power","The caravan had already escaped","Every companion wanted to fight the army","Abu Sufyan provoked them with threats"]],
+[3,"Why did Abu Jahl keep marching to Badr even after the caravan was safe?",["He feared losing face if he turned back","He had promised his soldiers a reward","Scouts said the Muslims were weak","He wanted to hold a festival of Quraish power"]],
+[3,"What do the different opinions of Abu Bakr (ra) and Umar (ra) about the Badr prisoners show?",["The Prophet (sa) consulted his companions before revelation came","Abu Bakr (ra) made a big mistake","Umar (ra) was always the better adviser","Prisoners were always freed for nothing"]],
+[3,"Umair bin Wahab plotted against the Prophet (sa). How, and why did it fail?",["A poisoned sword during a visit — the Prophet (sa) revealed his plan to him","Poisoned food, spotted by a companion","A surprise attack, beaten back by guards","A spy in the mosque, caught by guards"]],
+[3,"Why was Sa'd bin Muadh's (ra) speech for the Ansar before Badr so important?",["He promised the Ansar would fight even outside Madinah","He was the most senior companion there","He led the largest division","He brought news of the enemy's size"]],
+[4,"Why was it important that literate prisoners could earn freedom by teaching 10 children?",["It showed how much Islam values education","It started Arabia's first university","It was a way to convert prisoners slowly","It kept dangerous prisoners locked up longer"]],
+[4,"What is the difference between the recommendatory and the coercive ways of freeing slaves?",["Recommendatory is voluntary and rewarded; coercive is a legal requirement","Recommendatory is for men, coercive for women","Recommendatory is for the old, coercive for the young","Recommendatory is from the Quran, coercive from Hadith"]],
+[4,"Why was Mukatabat a revolutionary system?",["Slaves could buy freedom in installments, and a judge could enforce it","It freed all slaves at once","It let masters keep slaves longer","Only slaves who accepted Islam could use it"]],
+[4,"What does it show that “Maula” was used for both the master and the freed slave?",["They stood as equals, friends and helpers","The master kept spiritual control","Both had to serve the state","It was just a ceremony"]],
+[4,"According to a Hadith, which person will Allah oppose on the Day of Judgment?",["One who enslaves a free person, sells him and keeps the money","One who skips fasting without excuse","One who misses the daily prayers","One who keeps delaying Hajj"]],
+[5,"Saying “Peace be on you, O Prophet” in At-Tahiyyat shows what about Salat?",["Salat brings such closeness that we can send a spiritual greeting","The Prophet (sa) is present in every mosque","That part is directed to the Prophet, not Allah","Companions added it after his death"]],
+[5,"Why does Durood Shareef mention Prophet Abraham (as) with the Holy Prophet (sa)?",["Abraham (as) prayed for a prophet, fulfilled in Muhammad (sa)","Abraham (as) built the first mosque in Madinah","Abraham (as) was the most recent prophet before him","Abraham (as) was the only other prophet who spoke Arabic"]],
+[5,"Why did Islam end slavery gradually instead of all at once?",["Sudden freedom could cause poverty and social collapse","The holy texts approved slavery forever","Slaves preferred to stay with their masters","The army depended on slave soldiers"]],
+[5,"What does it show that the Prophet (sa) mentioned slaves in his final advice?",["Their welfare was a top priority until his last breath","His family should inherit the slaves","Commanders should keep taking slaves","Slavery should continue forever"]],
+[5,"Hazrat Ali (ra) let his slave choose a shirt first. What does this reflect?",["Islam teaches treating slaves as equals in daily life","It was a one-off with no meaning","It was a legal requirement","Slaves usually picked the cheaper item"]]
+];
+const FINALS=[
+{c:"Permission to fight",q:"Why did Allah give the Muslims permission to fight after the Hijrah, and what does that teach about when fighting is allowed in Islam?",k:["They had been persecuted for years and driven from their homes","Quran 22:40–41: they were wronged; places of worship needed protecting","Fighting is only defensive — never for land, money or forcing belief","“There is no compulsion in religion”"]},
+{c:"Freeing slaves",q:"The Holy Prophet (sa) did not end slavery overnight. Explain how Islam worked to free slaves — give at least two ways.",k:["Mukatabat: buying freedom in installments, enforced by a judge","Great reward for freeing slaves; some sins required freeing one","Master and freed slave both called Maula — equals","Badr prisoners freed by teaching 10 children","Slaves were in the Prophet's (sa) final advice; done gradually to avoid poverty"]},
+{c:"Battle of Badr",q:"Why is Badr called Yaumul Furqan? Give at least two details that show the victory was a sign from Allah.",k:["Furqan = the day truth was separated from falsehood","About 313 Muslims against about 1,000 Quraish","Only 70 camels and 2 horses","Allah willed they meet the army, not the caravan","Only 14 Muslims martyred"]},
+{c:"Trusting Allah",q:"What does the story of the Hijrah teach us about trusting Allah? Use events from the journey.",k:["Hiding 3 days in Cave Thaur while enemies searched","“Do not worry, Allah is with us”","Suraqa's chase failed; the bangles prophecy came true","Ansar welcomed them; brotherhood with the Muhajireen"]}
+];
+const HOMEFINAL={y:FINALS[3],o:FINALS[1]};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let G=null;
+
+function show(id){["home","game"].forEach(s=>$(s).classList.toggle("hide",s!==id));$("qModal").classList.add("hide");scrollTo(0,0)}
+
+// --- setup
+const COLORS=["Lions","Falcons","Stars","Crescents","Eagles"];
+function teamInputs(){const n=+$("nTeams").value,old=[...document.querySelectorAll("#teamInputs input")].map(i=>i.value);
+ $("teamInputs").innerHTML=Array.from({length:n},(_,i)=>`<label>Team ${i+1}<input id="tn${i}" value="${esc(old[i]||COLORS[i])}" style="width:100%"></label>`).join("")}
+$("finalPick").innerHTML=`<option value="r">Random</option>`+FINALS.map((f,i)=>`<option value="${i}">${esc(f.c)}</option>`).join("")+`<option value="c">Write my own</option>`;
+$("finalPick").onchange=()=>$("customRow").classList.toggle("hide",$("finalPick").value!=="c");
+$("nTeams").onchange=teamInputs;teamInputs();
+$("goClass").onclick=()=>{$("classSetup").classList.remove("hide");$("homeSetup").classList.add("hide");$("classSetup").scrollIntoView({behavior:"smooth"})};
+$("goHome").onclick=()=>{$("homeSetup").classList.remove("hide");$("classSetup").classList.add("hide");$("homeSetup").scrollIntoView({behavior:"smooth"})};
+document.querySelectorAll(".back").forEach(b=>b.onclick=()=>{$("classSetup").classList.add("hide");$("homeSetup").classList.add("hide")});
+
+$("startClass").onclick=()=>{
+ const n=+$("nTeams").value;
+ const teams=Array.from({length:n},(_,i)=>({name:($("tn"+i).value.trim()||COLORS[i]),score:0}));
+ const fp=$("finalPick").value;
+ let fin=fp==="r"?FINALS[Math.floor(Math.random()*FINALS.length)]:fp==="c"?{c:"Teacher's question",q:$("customQ").value.trim()||FINALS[0].q,k:[]}:FINALS[+fp];
+ const yE=Y.filter((q,i)=>YD[i]===0),yM=Y.filter((q,i)=>YD[i]>0),oH=O.filter((q,i)=>OD[i]<2);
+ const grid=[shuffle(yE).slice(0,10).map(q=>({q,lvl:"Ages 7–10"})),shuffle(yM).slice(0,10).map(q=>({q,lvl:"Ages 7–10"})),shuffle(oH).slice(0,10).map(q=>({q,lvl:"Ages 11–15"}))];
+ G={mode:"class",teams,grid,done:{},fin,opts:$("showOpts").checked,title:"Class Jeopardy"};
+ startGame()};
+document.querySelectorAll(".age").forEach(b=>b.onclick=()=>{
+ const a=b.dataset.age,src=a==="y"?Y:O,D=a==="y"?YD:OD;
+ const grid=[0,1,2].map(l=>shuffle(src.filter((q,i)=>D[i]===l)).map(q=>({q,lvl:""})));
+ G={mode:"home",age:a,teams:[{name:$("pName").value.trim()||"You",score:0}],grid,done:{},fin:HOMEFINAL[a],opts:true,title:a==="y"?"Ages 7–10":"Ages 11–15"};
+ startGame()});
+
+// --- board
+function startGame(){$("gTitle").textContent=G.title;renderBoard();renderScores();show("game")}
+function renderBoard(){
+ let h=LV.map((n,l)=>`<div class="lvl"><h3><b>${(l+1)*100}</b> · ${n}${G.mode==="class"?" · "+(l<2?"ages 7–10":"ages 11–15"):""}</h3><div class="cards">${G.grid[l].map((_,i)=>{const k=l+"-"+i,d=G.done[k];
+  return `<button class="cell${d?" done":""}" data-k="${k}" ${d?"disabled aria-label='used'":`aria-label="${n} card ${i+1}"`}>${d?"":(l+1)*100}</button>`}).join("")}</div></div>`).join("");
+ $("board").innerHTML=h;
+ $("board").querySelectorAll(".cell:not(.done)").forEach(b=>b.onclick=()=>openQ(b.dataset.k))}
+function renderScores(){
+ $("scores").innerHTML=G.teams.map((t,i)=>`<div class="sc"><b>${esc(t.name)}</b><div class="big${t.score<0?" neg":""}">${t.score}</div>${G.mode==="class"?`<div class="adj"><button data-i="${i}" data-d="-100">−100</button><button data-i="${i}" data-d="100">+100</button></div>`:""}</div>`).join("");
+ $("scores").querySelectorAll(".adj button").forEach(b=>b.onclick=()=>{G.teams[+b.dataset.i].score+=+b.dataset.d;renderScores()})}
+
+// --- question
+let tick=null;
+function timer(el,s){clearInterval(tick);el.textContent=s;tick=setInterval(()=>{s--;el.textContent=s>0?s:"Time!";if(s<=0)clearInterval(tick)},1000)}
+function openQ(k){
+ const [l,r]=k.split("-").map(Number),cell=G.grid[l][r],[,text,opts]=cell.q,val=(l+1)*100;
+ const order=shuffle(opts.map((t,i)=>({t,ok:i===0})));
+ const L="ABCD";
+ $("qBody").innerHTML=`<div class="qhead"><span>${LV[l]} · ${val}</span><span>${esc(cell.lvl)}</span></div>
+  <div class="qtext">${esc(text)}</div>
+  <div class="opts ${G.opts?"":"hide"}" id="opts">${order.map((o,i)=>`<button class="opt" data-ok="${o.ok?1:0}"><i>${L[i]}</i><span>${esc(o.t)}</span></button>`).join("")}</div>
+  <div class="ans hide" id="ans">${esc(opts[0])}</div>
+  <div id="ctl"></div>`;
+ G.done[k]=1;
+ const ans=$("ans"),optEls=[...$("qBody").querySelectorAll(".opt")];
+ const reveal=()=>{ans.classList.remove("hide");optEls.forEach(b=>{b.disabled=true;if(b.dataset.ok==="1")b.classList.add("right")})};
+ if(G.mode==="home"){
+  $("ctl").innerHTML=`<div class="row ctr" style="margin-top:16px"><button class="ghost" id="close">Back to board</button></div>`;
+  optEls.forEach(b=>b.onclick=()=>{const ok=b.dataset.ok==="1";if(!ok)b.classList.add("wrong");reveal();G.teams[0].score+=ok?val:-val;renderScores();
+   ans.innerHTML=(ok?"Correct! +":"Not quite. −")+val+`<br><span style="font-size:18px">Answer: ${esc(opts[0])}</span>`})}
+ else{
+  $("ctl").innerHTML=`<div class="row ctr" style="margin-top:16px"><button class="ghost" id="tbtn">Start 30s timer</button><span class="timer" id="tm"></span><button class="gold" id="rev">Reveal answer</button></div>
+   <div class="award">${G.teams.map((t,i)=>`<div class="aw" id="aw${i}"><b>${esc(t.name)}</b><div class="row"><button class="y" data-i="${i}" aria-label="${esc(t.name)} correct">✓ +${val}</button><button class="n" data-i="${i}" aria-label="${esc(t.name)} wrong">✗ −${val}</button></div></div>`).join("")}</div>
+   <div class="row ctr" style="margin-top:16px"><button class="ghost" id="close">Back to board</button></div>`;
+  $("tbtn").onclick=()=>timer($("tm"),30);$("rev").onclick=reveal;
+  optEls.forEach(b=>b.onclick=()=>{b.classList.add(b.dataset.ok==="1"?"right":"wrong")});
+  const given={};
+  $("qBody").querySelectorAll(".aw button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,d=b.classList.contains("y")?val:-val;
+   if(given[i])G.teams[i].score-=given[i];given[i]=given[i]===d?0:d;G.teams[i].score+=given[i];
+   $("aw"+i).classList.toggle("got",given[i]>0);$("aw"+i).classList.toggle("lost",given[i]<0);
+   if(d>0&&given[i])reveal();renderScores()})}
+ $("close").onclick=()=>{clearInterval(tick);$("qModal").classList.add("hide");renderBoard();
+  if(Object.keys(G.done).length>=G.grid.flat().length)final()};
+ $("qModal").classList.remove("hide");$("qModal").scrollTop=0}
+
+// --- final
+function final(){
+ const f=G.fin;clearInterval(tick);
+ $("qBody").innerHTML=`<h2 class="fbanner">Final Jeopardy</h2><div class="qtext" style="margin:10px auto">Category: ${esc(f.c)}</div>
+  <p class="note" style="text-align:center">${G.mode==="class"?"Each team secretly decides how many points to bet (up to their score, or up to 500 if they have less), then enter the bets.":"Decide how many points to bet — up to your score, or up to 500 if you have less."}</p>
+  <div class="award">${G.teams.map((t,i)=>`<label class="aw wager"><b>${esc(t.name)}</b> · ${t.score}<input type="number" min="0" id="wg${i}" value="0" inputmode="numeric"></label>`).join("")}</div>
+  <div class="row ctr" style="margin-top:16px"><button class="gold" id="showFQ">Show the question</button><button class="ghost" id="close">Back to board</button></div>`;
+ $("close").onclick=()=>$("qModal").classList.add("hide");
+ $("showFQ").onclick=()=>{
+  const w=G.teams.map((t,i)=>Math.max(0,Math.min(+$("wg"+i).value||0,Math.max(t.score,500))));
+  $("qBody").innerHTML=`<h2 class="fbanner">Final Jeopardy</h2><div class="qhead"><span>${esc(f.c)}</span></div>
+   <div class="qtext">${esc(f.q)}</div>
+   <div class="row ctr"><button class="ghost" id="tbtn">Start 60s timer</button><span class="timer" id="tm"></span><button class="gold" id="rev">Show key points</button></div>
+   <div class="ans hide" id="ans">Listen for:${f.k.length?`<ul>${f.k.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:" any thoughtful, accurate answer."}</div>
+   <div class="award">${G.teams.map((t,i)=>`<div class="aw" id="aw${i}"><b>${esc(t.name)}</b> · bet ${w[i]}<div class="row"><button class="y" data-i="${i}">✓ Good answer</button><button class="n" data-i="${i}">✗</button></div></div>`).join("")}</div>
+   <div class="row ctr" style="margin-top:16px"><button class="gold" id="finish">See final scores</button></div>`;
+  $("tbtn").onclick=()=>timer($("tm"),60);$("rev").onclick=()=>$("ans").classList.remove("hide");
+  const res={};
+  $("qBody").querySelectorAll(".aw button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;res[i]=b.classList.contains("y")?1:-1;
+   $("aw"+i).classList.toggle("got",res[i]>0);$("aw"+i).classList.toggle("lost",res[i]<0)});
+  $("finish").onclick=()=>{G.teams.forEach((t,i)=>t.score+=(res[i]||0)*w[i]);clearInterval(tick);results()}};
+ $("qModal").classList.remove("hide");$("qModal").scrollTop=0}
+function results(){
+ const s=G.teams.slice().sort((a,b)=>b.score-a.score),top=s[0].score,win=s.filter(t=>t.score===top);
+ $("qBody").innerHTML=`<h2 class="fbanner">Final scores</h2>
+  <p class="win">${G.mode==="home"?`${esc(G.teams[0].name)}: ${G.teams[0].score} points`:win.length>1?"It's a tie! "+win.map(t=>esc(t.name)).join(" & "):esc(win[0].name)+" wins!"}</p>
+  <div class="scores">${s.map(t=>`<div class="sc"><b>${esc(t.name)}</b><div class="big${t.score<0?" neg":""}">${t.score}</div></div>`).join("")}</div>
+  <div class="row ctr" style="margin-top:20px"><button class="gold" id="again">Main menu</button></div>`;
+ renderScores();
+ $("again").onclick=()=>show("home")}
+
+$("toFinal").onclick=final;
+$("quit").onclick=()=>show("home");
+}
+</script>
+</body>
+</html>
